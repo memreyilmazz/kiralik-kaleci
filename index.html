@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kiralık Kaleci Eskişehir</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kiralık Kaleci Eskişehir">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="icon" href="ikon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="acilis" aria-hidden="true"><img src="logo.png" alt="" width="384" height="384"><i></i></div>
+<div id="app">
+  <nav id="nav" aria-label="Bölümler">
+    <a class="marka" href="#bugun"><img src="logo.png" alt="" width="44" height="44"><span>Kiralık Kaleci<br>Eskişehir</span></a>
+    <a href="#bugun" data-t="bugun"><svg viewBox="0 0 24 24"><path d="M3 20V6h18v14M3 11h18M8 6v14M16 6v14M3 15.5h18"/></svg>Bugün</a>
+    <a href="#takvim" data-t="takvim"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.5h16M8 3v5M16 3v5"/></svg>Takvim</a>
+    <button id="ekle" data-act="mac-yeni"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Maç ekle</span></button>
+    <a href="#kazanc" data-t="kazanc"><svg viewBox="0 0 24 24"><path d="M4 20h16M6.5 20v-6M12 20V5M17.5 20v-9"/></svg>Kazanç</a>
+    <a href="#defter" data-t="defter"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Defter</a>
+  </nav>
+  <main id="main" tabindex="-1"><p class="bekle">Kayıtların açılıyor…</p></main>
+</div>
+<dialog id="sheet"></dialog>
+<dialog id="onay"></dialog>
+<div id="toast" popover="manual" role="status"></div>
+<script src="yerel.js"></script>
+<script src="lib.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
