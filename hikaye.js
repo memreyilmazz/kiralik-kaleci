@@ -63,7 +63,7 @@ function metinCiz(c, d, k, p) {
   if (e.golge) { c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = p.b * .22; c.shadowOffsetY = p.b * .04; }
   p.l.forEach((s, i) => {
     const y = p.y + p.pay + p.hi + i * p.sy, x = sx(i); c.fillStyle = e.v && p.l.length > 1 && i === p.l.length - 1 ? e.v : e.r;
-    if (p.ik && !i) { const r = p.b * .27, cx = x + p.b * .34, cy = y - p.hi + r * .92; c.beginPath(); c.arc(cx, cy, r, Math.PI * .86, Math.PI * .14); c.quadraticCurveTo(cx + r * .62, cy + r * 1.25, cx, cy + r * 2.15); c.quadraticCurveTo(cx - r * .62, cy + r * 1.25, cx + r * Math.cos(Math.PI * .86), cy + r * Math.sin(Math.PI * .86)); c.arc(cx, cy, r * .4, 0, 7, true); c.fill('evenodd'); }
+    if (p.ik && !i) { const r = p.b * .27, cx = x + p.b * .34, cy = y - p.hi + r * .92; c.beginPath(); c.arc(cx, cy, r, Math.PI * .86, Math.PI * .14); c.quadraticCurveTo(cx + r * .62, cy + r * 1.25, cx, cy + r * 2.15); c.quadraticCurveTo(cx - r * .62, cy + r * 1.25, cx + r * Math.cos(Math.PI * .86), cy + r * Math.sin(Math.PI * .86)); c.moveTo(cx + r * .4, cy); c.arc(cx, cy, r * .4, 0, Math.PI * 2, true); c.closePath(); c.fill('evenodd'); }
     c.fillText(s, x + p.ik, y);
   });
   c.restore();
