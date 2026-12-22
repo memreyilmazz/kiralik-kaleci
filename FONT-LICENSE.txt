@@ -91,3 +91,13 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Diğer yazı tipleri de aynı lisansla (SIL OFL 1.1) kullanılır, dosyalar küçültülmüştür:
+anton: Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
+barlow-condensed: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ThinItalic.ttf: Copyright 2017 The Barlow Project Authors (https://git
+baloo-2: Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
+bungee: Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee)
+caveat-brush: Copyright 2015 Google Inc. All Rights Reserved.
+playfair-display: Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display". PlayfairDispl
+saira-stencil-one: Copyright 2019 The Saira Stencil Project Authors (https://github.com/Omnibus-Type/Saira)

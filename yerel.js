@@ -28,5 +28,11 @@ const downloads = { save: async ({ filename, data }) => {
 } };
 window.claude = { use: async n => n === 'db' ? db : n === 'downloads' ? downloads : null };
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.KK_KUR = e; });
-if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator) {
+  /* yeni sürüm gelince, açık form yoksa ekran kendiliğinden yenilenir; kayıtlar IndexedDB'de kalır */
+  const eskiVar = !!navigator.serviceWorker.controller; let r = null, son = Date.now();
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(x => { r = x; }).catch(() => {}));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && r && Date.now() - son > 6e5) { son = Date.now(); r.update().catch(() => {}); } });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (eskiVar && !document.querySelector('dialog[open]') && !document.getElementById('hkT')) location.reload(); });
+}
 }

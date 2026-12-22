@@ -1,10 +1,10 @@
-/* Kiralık Kaleci Takip: ekranlar ve kayıt işlemleri. Kayıtlar claude db'de, belge başına bir kayıt. */
+/* Kiralık Kaleci Eskişehir: ekranlar ve kayıt işlemleri. Kayıtlar claude db'de, belge başına bir kayıt. */
 {
 const { AY, GUN, p2, iso, gun, ekle, zaman, uzun, kisa, fark, tl, esc, sade, yeniId, tel, telYaz } = K;
 const $ = s => document.querySelector(s), main = $('#main'), sheet = $('#sheet'), onayD = $('#onay'), toast = $('#toast');
 const S = { maclar: {}, musteriler: {}, kaleciler: {}, sahalar: {}, ayarlar: {} };
 const KOL = Object.keys(S);
-const U = { ay: iso(new Date()).slice(0, 7), sec: iso(new Date()), gor: 'ay', donem: 'ay', ara: '', fKaleci: '', fOdeme: '', cok: 200, mAra: '', mSira: 'yeni', esl: 0, gTip: 'bos', gBas: null, gAlt: null };
+const U = { ay: iso(new Date()).slice(0, 7), sec: iso(new Date()), gor: 'ay', donem: 'ay', ara: '', fKaleci: '', fOdeme: '', cok: 200, mAra: '', mSira: 'yeni', esl: 0 };
 let db = null, hazir = false, hata = '', taslak = null;
 const KAYNAK = { whatsapp: 'WhatsApp', instagram: 'Instagram', telefon: 'Telefon', google: 'Google', tavsiye: 'Tavsiye' };
 const VARS = { ucret: 400, pay: 150, hedef: 0, instagram: 'https://www.instagram.com/kiralikkalecieskisehirr/', linktree: 'https://linktr.ee/kiralikkalecieskisehirr', whatsapp: '', google: '', tiktok: '', youtube: '' };
@@ -122,19 +122,6 @@ const macKisileri = m => {
 /* ---------- parçalar ---------- */
 /* Vitrin çizimi: Odunpazarı evleri, halı saha, kale ve kurtarış yapan kaleci */
 const TOP = '<circle r="8.5" fill="#fff" stroke="#1a1c14" stroke-width="1.6"/><path d="M0-3.6 3.4-1.1 2.1 2.9-2.1 2.9-3.4-1.1Z" fill="#1a1c14"/><path d="M0-3.6V-8M3.4-1.1 7.6-2.6M2.1 2.9 4.7 6.6M-2.1 2.9-4.7 6.6M-3.4-1.1-7.6-2.6" stroke="#1a1c14" stroke-width="1.5" fill="none"/>';
-const KALECI = '<g stroke-linecap="round" stroke-linejoin="round"><path d="M-4-27-9-13-10-1M4-27 10-14 9-1" stroke="#1a1c14" stroke-width="7" fill="none"/><path d="M-10-1h-5M9-1h5" stroke="#ffe81a" stroke-width="5"/><path d="M-9-50-15-62-19-74M9-50 14-63 17-76" stroke="#d62420" stroke-width="7" fill="none"/><path d="M-10-53H10L8.5-27H-8.5Z" fill="#d62420"/><path d="M-5.5-53-5-27M5.5-53 5-27M0-53V-27" stroke="#1a1c14" stroke-width="3"/><path d="M-9-31H9L10-20H1L0-24-1-20H-10Z" fill="#1a1c14"/><circle cy="-62" r="8" fill="#eab98f"/><path d="M-8.2-62A8.2 8.2 0 0 1 8.2-62C5-66-4-67-8.2-62Z" fill="#2a2118"/><circle cx="-19.5" cy="-77" r="5.5" fill="#ffe81a" stroke="#1a1c14" stroke-width="1.6"/><circle cx="17.5" cy="-79" r="5.5" fill="#ffe81a" stroke="#1a1c14" stroke-width="1.6"/></g>';
-const EVLER = [[0, 46, 40, '#ffd9a0', 1], [44, 40, 52, '#d9d2f2', 0], [88, 48, 44, '#a9d8f0', 1], [140, 40, 56, '#ffc2b8', 0], [184, 50, 42, '#fff1a6', 1], [238, 40, 50, '#cfe8c4', 0], [282, 46, 44, '#ffd0dc', 1], [332, 42, 54, '#ffcf8f', 0], [378, 40, 42, '#a9d8f0', 1]]
-  .map(([x, w, h, r, c]) => { const y = 112 - h; let p = ''; for (let i = 0; i < 3; i++) p += `<path d="M${x + 6 + i * (w - 12) / 2.6} ${y + 9}h${w / 7}v10h-${w / 7}z"/>`; return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${r}"/>${c ? `<rect x="${x - 3}" y="${y}" width="${w + 6}" height="25" fill="${r}"/><path d="M${x - 3} ${y + 25}h${w + 6}" stroke="#8a5a3a" stroke-width="2"/>` : ''}<path d="M${x - 7} ${y + 1}L${x + 5} ${y - 13}H${x + w - 5}L${x + w + 7} ${y + 1}Z" fill="#d9694a"/><g fill="#7a4d33">${p}</g>`; }).join('');
-const cizgi = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
-const SAHNE = (kaleci = '', top = '') => `<svg class="sahne" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Halı sahada top kurtaran kaleci"><defs><linearGradient id="gok" x2="0" y2="1"><stop stop-color="#9fdcff"/><stop offset="1" stop-color="#e9f8ff"/></linearGradient></defs>
-<rect x="-1500" y="-200" width="3400" height="330" fill="url(#gok)"/><circle cx="352" cy="30" r="17" fill="#ffe14a"/><g fill="#fff"><g class="bulut"><ellipse cx="208" cy="30" rx="26" ry="8"/><ellipse cx="200" cy="24" rx="13" ry="9"/></g><g class="bulut b2"><ellipse cx="306" cy="52" rx="21" ry="6"/><ellipse cx="312" cy="47" rx="11" ry="7"/></g></g>
-${[-420, 420, 0].map(x => `<g transform="translate(${x})">${EVLER}<path d="M-10 118C10 96 26 98 40 112 60 92 84 98 96 114 124 98 140 104 152 114H410V130H-10Z" fill="#2c8f3d"/><path d="M300 118C320 98 340 100 352 112 370 96 392 100 410 114V130H300Z" fill="#2c8f3d"/></g>`).join('')}
-<g stroke="#fff" stroke-width=".7" opacity=".55">${cizgi(81, i => `<path d="M${i * 16 - 440} 84V126"/>`)}${cizgi(5, i => `<path d="M-1500 ${86 + i * 9}H1900"/>`)}</g>
-<rect x="-1500" y="122" width="3400" height="150" fill="#46b553"/>${cizgi(20, j => { const i = j - 7; const a = -330 + i * 190, b = 20 + i * 62; return `<path d="M${b} 122h31L${a + 95} 272h-95z" fill="#3aa648"/>`; })}
-<path d="M-1500 189H1900M118 189 60 262M382 189 440 262" stroke="#fff" stroke-width="3" fill="none"/>
-<g class="file" stroke="#fff" stroke-width="1" fill="none" opacity=".85">${cizgi(12, i => `<path d="M${158 + i * 16.7} 72 ${166 + i * 15.3} 172"/>`)}${cizgi(8, i => `<path d="M${150 + i * 1.5} ${84 + i * 12.5}H${350 - i * 1.5}"/>`)}</g>
-<path d="M150 189V70H350V189" stroke="#fff" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M153 189V73H347" stroke="#cfd8c8" stroke-width="1.5" fill="none"/>
-<g class="kaleci" ${kaleci}>${KALECI}</g><g class="top" ${top}><g>${TOP}</g></g></svg>`;
 const FILE = '<svg class="file" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M-5 62Q200 28 405 66M-5 150Q200 128 405 154M-5 236Q200 262 405 232M62-5Q28 150 66 305M160-5Q144 150 158 305M256-5Q272 150 254 305M346-5Q378 150 342 305"/></svg>';
 function durum(m) {
   if (m.iptal) return '<small>İptal</small>';
@@ -149,41 +136,19 @@ const kalanSure = m => { const d = zaman(m) - Date.now(); if (d < 0) return 'Ma�
 const musteriOzet = () => { const o = {}; for (const m of gecerli()) if (m.musteriId) { const x = o[m.musteriId] ||= { n: 0, pay: 0, son: '', ileri: '' }; x.n++; x.pay += m.alinan || 0; if (bitti(m)) { if (m.tarih > x.son) x.son = m.tarih; } else if (!x.ileri) x.ileri = m.tarih; } return o; };
 const sahaAra = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((s.konum || s.ad) + ' halı saha Eskişehir');
 
-/* ---------- paylaşım görseli: Instagram hikâyesi, 1080x1920 ---------- */
-const GORSEL = {
-  bos: ['Kaleci lazım mı?', () => ['Kaleciniz mi eksik?', 'Bu akşam için boş kalecimiz var. Saha ve saati yaz, hemen bakalım.']],
-  mac: ['Maç günü', () => { const m = gecerli().find(x => !bitti(x)); return ['Bu akşam sahadayız', m ? `${kisa(m.tarih)}, saat ${m.saat}. ${sAd(m)}` : 'Saha ve saati buraya yaz']; }],
-  sabit: ['Sabit gün', () => ['Her hafta kaleciniz hazır', 'Gününüzü ayıralım, kaleci derdiniz bitsin.']],
-  ozet: ['Rakamlar', () => { const o = vitrinSayi(); return [`${o.n} kez kaledeydik`, `${o.s} farklı sahada, ${o.m} ekiple. Sıradaki maç sizin mi?`]; }]
-};
 const vitrinSayi = () => { const l = gecerli().filter(bitti); return { n: l.length, s: new Set(l.map(m => m.sahaId).filter(Boolean)).size, m: new Set(l.map(m => m.musteriId).filter(Boolean)).size, ilk: l[0]?.tarih }; };
-const resim = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-function satirla(c, metin, en) { const o = []; let s = ''; for (const w of metin.split(/\s+/)) { const d = s ? s + ' ' + w : w; if (c.measureText(d).width > en && s) { o.push(s); s = w; } else s = d; } if (s) o.push(s); return o; }
-let gSira = 0;
-async function gorselCiz() {
-  const k = $('#gTuval'); if (!k) return; const no = ++gSira, c = k.getContext('2d'), W = 1080, H = 1920, bas = U.gBas ?? GORSEL[U.gTip][1]()[0], alt = U.gAlt ?? GORSEL[U.gTip][1]()[1];
-  await document.fonts?.load?.('900 100px Archivo').catch(() => {});
-  const svg = SAHNE('transform="translate(262 150) rotate(58)"', 'transform="translate(337 101) scale(.9)"').replace('<svg ', '<svg width="1600" height="1040" ');
-  const [sa, lo] = await Promise.all([resim('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)), resim('logo.png')]).catch(() => []);
-  if (no !== gSira || !sa) return;
-  c.fillStyle = '#ffe81a'; c.fillRect(0, 0, W, H);
-  c.save(); c.beginPath(); c.rect(0, 1010, W, 910); c.clip(); c.drawImage(sa, -480, 880, 1600, 1040); c.restore();
-  c.fillStyle = '#ffe81a'; c.beginPath(); c.moveTo(0, 990); c.quadraticCurveTo(W / 2, 1090, W, 990); c.lineTo(W, 980); c.lineTo(0, 980); c.fill();
-  c.drawImage(lo, W / 2 - 170, 110, 340, 340);
-  c.fillStyle = '#1a1c14'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  let b = 128, l; do { c.font = `900 ${b}px Archivo, Arial, sans-serif`; l = satirla(c, bas, 940); b -= 6; } while (l.length > 2 && b > 60);
-  let y = 560 + b * .6; for (const s of l) { c.fillText(s, W / 2, y); y += b * 1.06; }
-  c.font = '600 46px Archivo, Arial, sans-serif'; y += 6; for (const s of satirla(c, alt, 860).slice(0, 4)) { c.fillText(s, W / 2, y); y += 58; }
-  c.font = '800 44px Archivo, Arial, sans-serif'; const ad = '@kiralikkalecieskisehirr', w = c.measureText(ad).width + 90;
-  c.fillStyle = '#fff'; c.beginPath(); c.roundRect(W / 2 - w / 2, 1716, w, 96, 48); c.fill(); c.fillStyle = '#1a1c14'; c.fillText(ad, W / 2, 1779);
+
+/* Bekleyen kazanç: ücreti alındı seçilmemiş oynanan ve planlı maçlar, hangi ayda olursa olsun */
+const bekleyenOzet = hep => { const l = hep.filter(kalan), o = l.filter(bitti).length, p = l.length - o; return l.length ? [p && `${p} gidilecek maç`, o && `${o} ödenmeyen maç`].filter(Boolean).join(', ') : 'Alınacak ücret yok'; };
+function bekleyenAc() {
+  const l = gecerli().filter(kalan), o = l.filter(bitti).reverse(), p = l.filter(m => !bitti(m));
+  const bol = (t, x) => x.length ? `<section style="margin-top:18px"><div class="satir2"><h3>${t}</h3><b>${tl(top(x, kalan))}</b></div><ul class="liste">${x.map(m => `<li class="satir2"><button class="sat" style="grid-template-columns:minmax(0,1fr) auto" data-act="mac" data-id="${esc(m.id)}"><span><strong>${esc(sAd(m))}</strong><small>${kisa(m.tarih)}, ${esc(benim(m) ? mAd(m) : kAd(m))}</small></span><span class="para">${tl(kalan(m))}</span></button><button class="btn" data-act="odendi" data-id="${esc(m.id)}">Alındı</button></li>`).join('')}</ul></section>` : '';
+  ac('Bekleyen kazanç', `<p class="dev">${Math.round(top(l, kalan)).toLocaleString('tr-TR')} <small>TL</small></p><p class="mute">Ücreti alındı olarak işaretlenmemiş bütün maçların toplamı.</p>${bol('Oynandı, ödenmedi', o)}${bol('Gidilecek maçlar', p)}${l.length ? '' : '<p style="margin-top:16px">Bekleyen ödeme yok.</p>'}`);
 }
 
 /* ---------- ekranlar ---------- */
 const E = {
-  gorsel() {
-    const [b, t] = GORSEL[U.gTip][1]();
-    return `<a class="geri" href="#bugun"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Bugün</a><div class="ust"><h1>Hikâye hazırla</h1></div><section class="sec gorsel" style="padding-top:0"><div class="chips">${Object.entries(GORSEL).map(([k, [e]]) => `<button class="chip" aria-pressed="${U.gTip === k}" data-act="gtip" data-v="${k}">${e}</button>`).join('')}</div><div class="kol2" style="align-items:start"><canvas id="gTuval" width="1080" height="1920" role="img" aria-label="Hikâye önizlemesi"></canvas><div class="form" style="margin-top:16px"><div class="alan"><label for="g-bas">Başlık</label><input id="g-bas" maxlength="60" value="${esc(U.gBas ?? b)}"></div><div class="alan"><label for="g-alt">Alt yazı</label><textarea id="g-alt" rows="3" maxlength="160">${esc(U.gAlt ?? t)}</textarea></div><div class="dizi"><button class="btn ana" data-act="gindir">Paylaş ya da kaydet</button></div><p class="mute kucuk">Instagram hikâyesi boyutunda hazırlanır. Paylaşırken saha hesabını etiketle.</p></div></div></section>`;
-  },
+  gorsel: () => HK.ekran(),
   bugun() {
     const b = iso(new Date()), hep = gecerli(), son = hep.filter(m => !bitti(m)), ilk = son[0], buAy = hep.filter(m => m.tarih.slice(0, 7) === b.slice(0, 7));
     const bek = hep.filter(m => bitti(m) && kalan(m)).reverse(), oz = musteriOzet();
@@ -191,14 +156,14 @@ const E = {
     const ara = Object.entries(oz).filter(([id, o]) => o.n >= 3 && !o.ileri && S.musteriler[id] && !S.musteriler[id].arama && fark(o.son, b) >= 14).sort((x, y) => y[1].son.localeCompare(x[1].son)).slice(0, 6);
     const c = S.ayarlar.genel?.sonYedek;
     const bos = window.KK_YEREL && !dizi('maclar').length, n = hep.filter(bitti).length, hdf = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000].find(x => x > n) || n + 500, once = [0, 10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500].filter(x => x <= n).at(-1) || 0, oran = (n - once) / (hdf - once);
-    const vit = `<section class="vitrin">${SAHNE()}<p class="ad"><img src="logo.png" alt=""><span>Kiralık Kaleci<br>Eskişehir</span></p></section>`;
+    const vit = `<section class="vitrin"><picture><source media="(prefers-reduced-motion:reduce)" srcset="sahne.webp"><img class="film" src="sahne-film.webp" alt="Logolu eldivenler halı sahada gelen topu tutuyor" width="1080" height="720"></picture><p class="ad"><img src="logo.png" alt=""><span>Kiralık Kaleci<br>Eskişehir</span></p></section>`;
     if (bos) return vit + kurulum();
     return vit + `<section class="kart">
       ${ilk ? `<div class="bas"><b>${ilk.tarih === b ? 'Bugünkü maç' : 'Sıradaki maç'}</b><span class="rozet">${kalanSure(ilk)}</span></div><p class="saat">${esc(ilk.saat)}</p><p class="yer">${esc(sAd(ilk))}</p><p class="kim">${kisa(ilk.tarih)}. ${benim(ilk) ? 'Kalede sen varsın.' : 'Kaleci: ' + esc(kAd(ilk)) + '.'}</p>
         <div class="dizi"><button class="btn ana" data-act="mac" data-id="${esc(ilk.id)}">Maçı aç</button>${S.sahalar[ilk.sahaId] ? `<a class="btn" href="${esc(sahaAra(S.sahalar[ilk.sahaId]))}" target="_blank" rel="noopener">Yol tarifi</a>` : ''}</div><div class="iltk">${macKisileri(ilk)}</div>`
       : `<div class="bas"><b>Planlı maç yok</b></div><p class="yer">Yeni maç gelince mesajı yapıştır, gerisini uygulama doldursun.</p><div class="dizi"><button class="btn ana" data-act="mac-yeni">Maç ekle</button></div>`}
     </section>
-    <div class="serit"><div><b data-say>${tl(top(buAy, m => m.alinan))}</b><span>${AY[+b.slice(5, 7) - 1]} kazancın</span></div><div><b data-say>${buAy.length}</b><span>görev</span></div><div class="${bek.length ? 'bekv' : ''}"><b class="${bek.length ? 'r' : ''}">${tl(top(bek, kalan))}</b><span>bekleyen</span></div></div>
+    <div class="serit"><a href="#kazanc"><span>${AY[+b.slice(5, 7) - 1]} kazancın</span><b data-say>${tl(top(buAy, m => m.alinan))}</b><span>${buAy.length} görev</span></a><button data-act="bekleyen"><span>Bekleyen kazanç</span><b data-say>${tl(top(hep, kalan))}</b><span>${bekleyenOzet(hep)}</span></button></div>
     <nav class="hizli" aria-label="İşletme kısayolları"><a href="${esc(ayar().instagram)}" target="_blank" rel="noopener"><span><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></svg></span>Instagram</a><a href="https://wa.me/" target="_blank" rel="noopener"><span>${IC_WA}</span>WhatsApp</a><a href="#gorsel"><span><svg class="ic" viewBox="0 0 24 24"><path d="M4 17V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zl5-5 4 4 2.5-2.5L20 17M15.5 8.5h.01"/></svg></span>Hikâye hazırla</a><a href="#isletme"><span><svg class="ic" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-5h4v5"/></svg></span>İşletme</a></nav>
     <section class="yol"><p><span>${hdf}. göreve ${hdf - n} kaldı</span><span>${n}</span></p><div class="iz"><svg class="tp" viewBox="-9.5 -9.5 19 19" style="left:${(4 + oran * 78).toFixed(1)}%">${TOP}</svg><svg class="kale" viewBox="0 0 44 30"><path d="M3 30V3h38v27" fill="none" stroke="#fff" stroke-width="3"/><path d="M12 4v26M22 4v26M32 4v26M4 12h36M4 21h36" stroke="#fff" stroke-width=".8" opacity=".8"/></svg></div></section>
     <div class="kol2"><div>
@@ -236,8 +201,8 @@ const E = {
     const kay = grup('kaynak', k => KAYNAK[k] || 'Girilmedi'), gn = [1, 2, 3, 4, 5, 6, 0].map(g => { const l = sec.filter(m => gun(m.tarih).getDay() === g); return { ad: GUN[g], n: l.length, p: top(l, m => m.alinan) }; });
     return `<div class="ust"><h1>Kazanç</h1><div class="chips">${[['ay', 'Ay'], ['yil', 'Yıl'], ['hep', 'Tümü']].map(([v, t]) => `<button class="chip" aria-pressed="${don === v}" data-act="donem" data-v="${v}">${t}</button>`).join('')}</div></div>
     <section class="saha" style="padding-block:22px">${FILE}<div class="satir2"><h1 style="max-width:none">${don === 'ay' ? ayAdi(U.ay) : don === 'yil' ? yil + ' yılı' : 'Tüm zamanlar'}</h1>${don === 'hep' ? '' : `<div class="ayust"><button data-act="ay" data-v="${don === 'yil' ? -12 : -1}" aria-label="Önceki"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-act="ay" data-v="${don === 'yil' ? 12 : 1}" aria-label="Sonraki"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`}</div>
-      <p class="dev" style="margin-top:14px"><span data-say>${Math.round(al).toLocaleString('tr-TR')}</span> <small>TL</small></p><p class="kim" style="margin-top:10px">${sec.length} görevden sana kalan.${don === 'ay' && (onAl || al) ? ` ${bAy ? 'Geçen ayın bu gününe' : ayAdi(ayEkle(U.ay, -1)).split(' ')[0] + ' ayına'} göre ${al === onAl ? 'aynı' : tl(Math.abs(al - onAl)) + (al > onAl ? ' fazla' : ' az')}.` : ''}</p></section>
-    <div class="dort"><div><b>${tl(top(benL, m => m.alinan))}</b><span>kendi maçların, ${benL.length} görev</span></div><div><b>${tl(top(kad, m => m.alinan))}</b><span>kadrodan payın, ${kad.length} görev</span></div><div><b class="${bek ? 'red' : ''}">${tl(bek)}</b><span>ödeme bekliyor</span></div><div><b>${tl(pl)}</b><span>planlı maçlardan gelecek</span></div></div>
+      <p class="dev" style="margin-top:14px"><span data-say>${Math.round(al).toLocaleString('tr-TR')}</span> <small>TL</small></p><p class="kim" style="margin-top:10px">${bek + pl ? `<b>${tl(bek + pl)} daha bekliyor</b>, alınca ${tl(al + bek + pl)} olur. ` : ''}${sec.length} görevden sana kalan.${don === 'ay' && (onAl || al) ? ` ${bAy ? 'Geçen ayın bu gününe' : ayAdi(ayEkle(U.ay, -1)).split(' ')[0] + ' ayına'} göre ${al === onAl ? 'aynı' : tl(Math.abs(al - onAl)) + (al > onAl ? ' fazla' : ' az')}.` : ''}</p></section>
+    <div class="dort"><div><b>${tl(top(benL, m => m.alinan))}</b><span>kendi maçların, ${benL.length} görev</span></div><div><b>${tl(top(kad, m => m.alinan))}</b><span>kadrodan payın, ${kad.length} görev</span></div><div><b class="${bek ? 'red' : ''}">${tl(bek)}</b><span>oynandı, ödemesi bekliyor</span></div><div><b>${tl(pl)}</b><span>gidilecek maçlardan gelecek</span></div></div>
     ${don === 'ay' ? `<section class="sec tek"><header><h2>Aylık hedef</h2><button class="btn ince" data-act="hedef">${a.hedef ? 'Değiştir' : 'Hedef koy'}</button></header>${a.hedef ? `<div class="cubuk"><i style="width:${Math.min(100, al / a.hedef * 100)}%"></i></div><p>${al >= a.hedef ? `Hedefi ${tl(al - a.hedef)} geçtin.` : `${tl(a.hedef)} hedefine ${tl(a.hedef - al)} kaldı.`}</p>` : '<p class="mute">Bir tutar belirle, ay içinde ne kadar yaklaştığını gör.</p>'}</section>` : ''}
     <section class="sec" style="max-width:1240px"><header><h2>${yil}, ay ay</h2><b>${tl(top(aylar, x => x.b + x.d))}</b></header><div class="grafik">${aylar.map(x => `<button data-act="aysec" data-v="${x.k}" aria-pressed="${don === 'ay' && x.k === U.ay}" aria-label="${ayAdi(x.k)}: ${tl(x.b + x.d)}"><span class="kol">${x.b + x.d ? `${x.d ? `<i style="height:${x.d / mx * 100}%"></i>` : ''}${x.b ? `<i class="ben" style="height:${x.b / mx * 100}%"></i>` : ''}` : '<i class="bos"></i>'}</span>${AY[x.i].slice(0, 3)}</button>`).join('')}</div><p class="anah"><span><i class="ben"></i>Kendi maçların</span><span><i></i>Kadrodan payın</span></p></section>
     ${sec.length ? `<div class="kol2"><section class="sec"><header><h2>Kaleciye göre</h2></header>${olcek(kaleci, 'kaleci', 20)}</section><section class="sec"><header><h2>Müşteriye göre</h2></header>${olcek(mus, 'musteri')}</section><section class="sec"><header><h2>Sahaya göre</h2></header>${olcek(sah, 'saha')}</section><section class="sec"><header><h2>Güne göre</h2></header>${olcek(gn)}</section><section class="sec"><header><h2>Nereden geldi</h2></header>${olcek(kay)}</section></div>` : '<section class="sec"><p class="mute">Bu dönemde kayıt yok.</p></section>'}`;
@@ -329,10 +294,11 @@ let sonSekme = '';
 function ciz() {
   const t = sekme();
   document.querySelectorAll('#nav [data-t]').forEach(a => { (ALT[t] || t) === a.dataset.t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  if (t === 'gorsel' && hazir && document.getElementById('hkT')) return;
   if (!hazir) { main.innerHTML = `<p class="bekle">${esc(hata || 'Kayıtların açılıyor…')}</p>`; return; }
   const od = document.activeElement?.id, ps = document.activeElement?.selectionStart, y = scrollY;
   main.innerHTML = (hata ? `<p class="not" style="margin:12px 18px">${esc(hata)}</p>` : '') + E[t]();
-  if (t === 'gorsel') gorselCiz();
+  if (t === 'gorsel') HK.ac();
   if (t !== sonSekme) { scrollTo(0, 0); sonSekme = t; main.classList.add('gir'); clearTimeout(ciz.z); ciz.z = setTimeout(() => main.classList.remove('gir'), 1600); say(); }
   else { scrollTo(0, y); if (od && /^(ara|mAra)$/.test(od)) { const e = document.getElementById(od); e?.focus({ preventScroll: true }); try { e.setSelectionRange(ps, ps); } catch {} } }
 }
@@ -699,8 +665,7 @@ const A = {
   ics: b => { const m = S.maclar[b.dataset.id], f = d => d.toISOString().replace(/[-:]|\.\d+/g, ''), s = zaman(m), t = x => String(x).replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n'); indir(`mac-${m.tarih}.ics`, ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kiralik Kaleci//TR', 'BEGIN:VEVENT', 'UID:' + m.id + '@kiralikkaleci', 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(s), 'DTEND:' + f(new Date(+s + (m.sure || 60) * 6e4)), 'SUMMARY:' + t('Maç: ' + sAd(m)), 'LOCATION:' + t(sAd(m) + ' Eskişehir'), 'DESCRIPTION:' + t(`Müşteri: ${mAd(m)}\nKaleci: ${kAd(m)}\nÜcret: ${tl(m.ucret || m.pay)}`), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Maç', 'TRIGGER:-PT2H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')); },
   f: b => { const t = taslak, k = b.dataset.k, onceB = formD(t); t[k] = b.dataset.v; if (k === 'tarih') $('#f-tarih').value = t.tarih; if (k === 'saat') $('#f-saat').value = t.saat; if (k === 'kaleciId') { const x = S.kaleciler[t.kaleciId]; if (x && !x.ben) t.pay = x.pay ?? ayar().pay; if (onceB !== formD(t) || !formD(t)) formPara(); } formNot(); if (k === 'odeme' && t.odeme === 'kis') $('#f-alinan').focus(); },
   kur: async () => { const k = window.KK_KUR; if (!k) return; await k.prompt(); window.KK_KUR = null; ciz(); },
-  gtip: b => { U.gTip = b.dataset.v; U.gBas = U.gAlt = null; ciz(); },
-  gindir: async () => { await gorselCiz(); const k = $('#gTuval'); k.toBlob(async v => { if (v && await indir(`hikaye-${U.gTip}-${iso(new Date())}.png`, v)) bildir('Görsel hazır.'); }, 'image/png'); },
+  hk: b => HK.tik(b), bekleyen: bekleyenAc,
   falici: b => { taslak.alici = taslak.alici === b.dataset.v ? '' : b.dataset.v; formAlici(); if (taslak.alici === 'yeni') $('#f-yad').focus(); },
   ara: b => { if (!window.KK_YEREL) { const n = b.dataset.no; setTimeout(() => bildir('Arama açılmadıysa numara: ' + telYaz(n), () => kopyala(telYaz(n)), 'Kopyala'), 1200); } },
   fsaha: b => { taslak.sahaId = b.dataset.id; taslak.saha = S.sahalar[b.dataset.id].ad; $('#f-saha').value = taslak.saha; $('#o-saha').innerHTML = ''; formNot(); },
@@ -743,7 +708,6 @@ document.addEventListener('submit', e => { e.preventDefault(); sheet.querySelect
 document.addEventListener('input', e => {
   const i = e.target.id, v = e.target.value;
   if (i === 'ara') { U.ara = v; $('#sonuc').innerHTML = sonuc(); } else if (i === 'mAra') { U.mAra = v; $('#mSonuc').innerHTML = mSonuc(); }
-  else if (i === 'g-bas') { U.gBas = v; gorselCiz(); } else if (i === 'g-alt') { U.gAlt = v; gorselCiz(); }
   else if (i === 'r-ara') rListe(); else if (i === 's-ara') $('#s-liste').innerHTML = secListe(); else if (e.target.dataset.r) { rehber[e.target.dataset.r].sec = e.target.checked; rSay(); }
   else if (taslak && i.startsWith('f-')) {
     const k = i.slice(2);
@@ -763,6 +727,11 @@ addEventListener('hashchange', () => { if (sheet.open && !toplu.acik) kapat(); c
 setInterval(() => { if (hazir && sekme() === 'bugun' && !sheet.open && !document.hidden) ciz(); }, 6e4);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && hazir) ciz(); });
 addEventListener('claude:export', e => { if ($('#maclar')) e.detail.setRows('#maclar', suz().map(m => ({ Tarih: uzun(m.tarih), Saat: m.saat, Saha: sAd(m), Müşteri: mAd(m), Kaleci: kAd(m), 'Sana kalan': tl(m.pay), Alınan: tl(m.alinan), Durum: m.iptal ? 'İptal' : kalan(m) ? 'Bekliyor' : 'Ödendi', Not: m.not || '' }))); if ($('#musteriler-l')) { const o = musteriOzet(); e.detail.setRows('#musteriler-l', dizi('musteriler').map(m => ({ Müşteri: m.ad, Telefon: telYaz(m.tel), Görev: o[m.id]?.n || 0, Kazandırdığı: tl(o[m.id]?.pay), 'Son maç': o[m.id]?.son ? uzun(o[m.id].son) : '' }))); } });
+
+HK.kur({ esc, sade, bildir, indir, bugun: () => iso(new Date()),
+  sahalar: () => { const o = {}; for (const m of gecerli()) o[m.sahaId] = (o[m.sahaId] || 0) + 1; return dizi('sahalar').sort((a, b) => (o[b.id] || 0) - (o[a.id] || 0) || a.ad.localeCompare(b.ad, 'tr')); },
+  sonSaha: () => { const m = gecerli().filter(x => bitti(x) && x.sahaId).at(-1); return m && S.sahalar[m.sahaId]; },
+  duzenler: () => S.ayarlar.hikaye?.l || [], duzenYaz: l => yaz('ayarlar', 'hikaye', { l }).catch(() => {}) });
 
 /* ---------- başlangıç ---------- */
 const t0 = performance.now();
