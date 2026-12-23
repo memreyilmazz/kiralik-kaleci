@@ -26,7 +26,7 @@ const HAZIR = {
   imza: ['Sade', () => kur({ k: 40, f: 'dogal', ky: 'alt' }, { f: 'zarif', b: 104, y: 1480, dy: 1 }, { ac: false }, { kutu: 'yok', r: '#ffffff', f: 'sade', b: 46, golge: true, y: 1550 }, { x: 540, y: 1690, b: 150 }, { ac: false })],
   firca: ['Fırça', () => kur({ k: 50, f: 'sicak' }, { f: 'firca', b: 190, v: '#ffe81a', don: -5, y: 1470, dy: 1 }, { f: 'firca', b: 74, don: -5, ara: 34 }, { f: 'firca', b: 64, y: 1570 }, { x: 540, y: 380, b: 240 }, { y: 1680 })]
 };
-let C = null, D = null, gecmis = [], foto = null, fotoAd = '', islem = {}, sek = 'duzen', hedef = 'baslik', kalip = 'afis', suruk = null, kilavuz = {}, cizNo = 0, logo = null, surgu = false;
+let C = null, D = null, gecmis = [], ileri = [], foto = null, fotoAd = '', islem = {}, sek = 'duzen', hedef = 'baslik', kalip = 'afis', suruk = null, kilavuz = {}, cizNo = 0, logo = null, surgu = false;
 const $ = s => document.querySelector(s), kopya = o => JSON.parse(JSON.stringify(o));
 const yazi = (e, b = e.b) => `${YAZI[e.f][1]} ${b}px ${YAZI[e.f][2]}, Archivo, Arial, sans-serif`;
 const olcC = document.createElement('canvas').getContext('2d');
@@ -110,7 +110,16 @@ function ciz(kucuk = surgu) {
 }
 const iste = () => { if (!cizNo) cizNo = requestAnimationFrame(() => { cizNo = 0; ciz(); }); };
 let tz = 0; const kucukler = () => { clearTimeout(tz); tz = setTimeout(() => document.querySelectorAll('[data-hkt]').forEach(k => { const d = kalipKur(k.dataset.hkt), c = k.getContext('2d'); c.setTransform(k.width / W, 0, 0, k.height / H, 0, 0); boya(c, d, true); }), 30); };
-const sakla = () => { const s = JSON.stringify(D); if (gecmis.at(-1) !== s) gecmis.push(s); if (gecmis.length > 40) gecmis.shift(); const g = $('[data-v=geri]'); if (g) g.disabled = false; };
+const OK_ = { geri: 'M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6', ileri: 'M15 7l5 5-5 5M20 12H10a6 6 0 0 0-6 6', sifir: 'M4.500 9A8 8 0 1 1 4 13M4 4v5h5' };
+const ikon = k => `<svg class="ic" viewBox="0 0 24 24"><path d="${OK_[k].replace('4.500', '4.5')}"/></svg>`;
+const tuslar = () => { const g = $('[data-a=geri]'), i = $('[data-a=ileri]'); if (g) { g.disabled = !gecmis.length; i.disabled = !ileri.length; } };
+const sakla = () => { const s = JSON.stringify(D); if (gecmis.at(-1) !== s) gecmis.push(s); if (gecmis.length > 60) gecmis.shift(); ileri = []; tuslar(); };
+/* Her ayarın yanındaki sıfırlama: seçili düzenin kendi değerine döner */
+let vars = null; const VAR = () => { if (vars?.k !== kalip) { const ben = kalip.startsWith('b:') ? C.duzenler()[+kalip.slice(2)]?.d : null, d = ben ? kopya(ben) : HAZIR[HAZIR[kalip] ? kalip : 'afis'][1](), s = C.sonSaha(); if (!ben) [d.baslik.m, d.alt.m] = METIN[0]; d.saha.m = s?.ad || ''; d.saha.id = s?.id || ''; LS(d.foto, { z: 1, x: 0, y: 0 }); vars = { k: kalip, d }; } return vars.d; };
+const al = (d, y) => { const [a, b] = y.split('.'); return b ? d[a][b] : d[a]; };
+const farkli = l => l.split(',').some(y => al(D, y) !== al(VAR(), y));
+const sf = (l, ad) => `<button class="hk-0" data-act="hk" data-a="sifir" data-v="${l}" aria-label="${ad} ayarını sıfırla" title="Sıfırla" ${farkli(l) ? '' : 'disabled'}>${ikon('sifir')}</button>`;
+const sfTaze = () => document.querySelectorAll('.hk-0').forEach(b => { b.disabled = !farkli(b.dataset.v); });
 /* Kalıp değişince yazı, saha ve fotoğraf yeri korunur */
 function kalipKur(k) {
   const ben = k.startsWith('b:') ? C.duzenler()[+k.slice(2)]?.d : null, d = ben ? kopya(ben) : HAZIR[k][1]();
@@ -121,30 +130,31 @@ function kalipKur(k) {
 
 /* ---------- panel ---------- */
 const esc = s => C.esc(s), cip = (a, v, t, bas, ek = '') => `<button class="chip" data-act="hk" data-a="${a}" data-v="${esc(v)}" aria-pressed="${!!bas}" ${ek}>${t}</button>`;
-const surg = (y, t, mn, mx, v, ad = 1) => `<label class="hk-s"><span>${t}</span><input type="range" data-hk="${y}" min="${mn}" max="${mx}" step="${ad}" value="${v}"></label>`;
-const renkler = (y, t, v, bos) => `<div class="hk-r"><span>${t}</span><div>${bos ? `<button class="yk" data-act="hk" data-a="deg" data-y="${y}" data-v="" aria-pressed="${!v}" aria-label="Yok"></button>` : ''}${RENK.map(r => `<button style="background:${r}" data-act="hk" data-a="deg" data-y="${y}" data-v="${r}" aria-pressed="${v === r}" aria-label="${t} ${r}"></button>`).join('')}<label style="background:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)"><input type="color" data-hk="${y}" value="${/^#/.test(v) ? v : '#ffffff'}" aria-label="${t}, başka renk"></label></div></div>`;
+const surg = (y, t, mn, mx, v, ad = 1) => `<div class="hk-s"><label for="hk-${y}">${t}</label><input id="hk-${y}" type="range" data-hk="${y}" min="${mn}" max="${mx}" step="${ad}" value="${v}">${sf(y, t)}</div>`;
+const renkler = (y, t, v, bos) => `<div class="hk-r"><span>${t}</span>${sf(y, t)}<div>${bos ? `<button class="yk" data-act="hk" data-a="deg" data-y="${y}" data-v="" aria-pressed="${!v}" aria-label="Yok"></button>` : ''}${RENK.map(r => `<button style="background:${r}" data-act="hk" data-a="deg" data-y="${y}" data-v="${r}" aria-pressed="${v === r}" aria-label="${t} ${r}"></button>`).join('')}<label style="background:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)"><input type="color" data-hk="${y}" value="${/^#/.test(v) ? v : '#ffffff'}" aria-label="${t}, başka renk"></label></div></div>`;
+const satir = (t, y, ic) => `<div class="hk-r"><span>${t}</span>${sf(y, t)}<div class="chips">${ic}</div></div>`;
 const ac = (k, t) => `<label class="hk-ac"><b>${t}</b><input type="checkbox" data-hk="${k}.ac" ${D[k].ac ? 'checked' : ''}></label>`;
 function stil(k) {
-  const e = D[k];
-  return `<div class="hk-f">${Object.entries(YAZI).map(([i, y]) => `<button data-act="hk" data-a="deg" data-y="${k}.f" data-v="${i}" aria-pressed="${e.f === i}" style="font:${y[1]} 21px ${y[2]},Archivo">${y[0]}</button>`).join('')}</div>
+  const e = D[k], yk = k === 'alt' && e.bagli ? 'baslik' : k;
+  return `<div class="hk-r"><span>Yazı tipi</span>${sf(k + '.f', 'Yazı tipi')}<div class="hk-f chips">${Object.entries(YAZI).map(([i, y]) => `<button data-act="hk" data-a="deg" data-y="${k}.f" data-v="${i}" aria-pressed="${e.f === i}" style="font:${y[1]} 21px ${y[2]},Archivo">${y[0]}</button>`).join('')}</div></div>
   ${surg(k + '.b', 'Boyut', 24, k === 'baslik' ? 300 : 160, e.b)}${renkler(k + '.r', 'Renk', e.r)}${k === 'baslik' ? renkler('baslik.v', 'Son satır', e.v, true) : ''}
-  <div class="hk-r"><span>Arka plan</span><div class="chips">${[['yok', 'Yok'], ['satir', 'Satır'], ['kutu', 'Kutu'], ['hap', 'Oval'], ['bant', 'Bant']].map(([v, t]) => cip('deg', v, t, e.kutu === v, `data-y="${k}.kutu"`)).join('')}</div></div>${e.kutu !== 'yok' ? renkler(k + '.kr', 'Arka plan rengi', e.kr) : ''}
-  <div class="hk-r"><span>Hizala</span><div class="chips">${[['sol', 'Sola'], ['orta', 'Ortala'], ['sag', 'Sağa']].map(([v, t]) => cip('hiza', v, t, e.hiza === v, `data-y="${k}"`)).join('')}</div></div>
-  <div class="hk-r"><span>Yeri</span><div class="chips">${[['330', 'Üst'], ['960', 'Orta'], ['1540', 'Alt']].map(([v, t]) => cip('yer', v, t, false, `data-y="${k}"`)).join('')}</div></div>
+  ${satir('Arka plan', k + '.kutu', [['yok', 'Yok'], ['satir', 'Satır'], ['kutu', 'Kutu'], ['hap', 'Oval'], ['bant', 'Bant']].map(([v, t]) => cip('deg', v, t, e.kutu === v, `data-y="${k}.kutu"`)).join(''))}${e.kutu !== 'yok' ? renkler(k + '.kr', 'Arka plan rengi', e.kr) : ''}
+  ${satir('Hizala', D.alt.bagli && (k === 'baslik' || k === 'alt') ? 'baslik.hiza,alt.hiza,baslik.x,alt.x' : k + '.hiza,' + k + '.x', [['sol', 'Sola'], ['orta', 'Ortala'], ['sag', 'Sağa']].map(([v, t]) => cip('hiza', v, t, e.hiza === v, `data-y="${k}"`)).join(''))}
+  ${satir('Yeri', `${yk}.x,${yk}.y,${yk}.dy`, [['330', 'Üst'], ['960', 'Orta'], ['1540', 'Alt']].map(([v, t]) => cip('yer', v, t, false, `data-y="${k}"`)).join(''))}
   ${surg(k + '.g', 'Satır genişliği', 300, 1000, e.g, 10)}${k === 'alt' && e.bagli ? '' : surg(k + '.don', 'Eğim', -20, 20, e.don)}
-  <div class="chips">${cip('ters', k + '.buyuk', 'BÜYÜK HARF', e.buyuk)}${cip('ters', k + '.golge', 'Gölge', e.golge)}${k === 'alt' ? cip('ters', 'alt.bagli', 'Başlığın altında dursun', e.bagli) : ''}</div>`;
+  ${satir('Efektler', `${k}.buyuk,${k}.golge${k === 'alt' ? ',alt.bagli' : k === 'saha' ? ',saha.ikon' : ''}`, cip('ters', k + '.buyuk', 'BÜYÜK HARF', e.buyuk) + cip('ters', k + '.golge', 'Gölge', e.golge) + (k === 'alt' ? cip('ters', 'alt.bagli', 'Başlığın altında dursun', e.bagli) : k === 'saha' ? cip('ters', 'saha.ikon', 'Konum işareti', e.ikon) : ''))}`;
 }
 const PANEL = {
   duzen: () => `<div class="hk-k">${[...Object.keys(HAZIR), ...C.duzenler().map((_, i) => 'b:' + i)].map(k => `<div><button data-act="hk" data-a="kalip" data-v="${k}" aria-pressed="${kalip === k}"><canvas data-hkt="${k}" width="216" height="384"></canvas>${esc(k[1] === ':' ? C.duzenler()[+k.slice(2)].ad : HAZIR[k][0])}</button>${k[1] === ':' ? `<button class="hk-x" data-act="hk" data-a="dsil" data-v="${k.slice(2)}" aria-label="Bu düzeni sil">×</button>` : ''}</div>`).join('')}</div><button class="btn" data-act="hk" data-a="dkaydet">Bu düzeni kaydet</button><p class="mute kucuk">Beğendiğin ayarları kaydet, sonraki maçta yalnızca fotoğrafı değiştir.</p>`,
   foto: () => `<div class="dizi"><button class="btn ana" data-act="hk" data-a="foto">${foto ? 'Fotoğrafı değiştir' : 'Galeriden fotoğraf seç'}</button>${foto ? '<button class="btn" data-act="hk" data-a="ortala">Ortala</button>' : ''}</div>
-  <div class="hk-r"><span>Fotoğrafın yeri</span><div class="chips">${Object.entries(DUZEN).map(([v, [t]]) => cip('deg', v, t, D.foto.duzen === v, 'data-y="foto.duzen"')).join('')}</div></div>${D.foto.duzen === 'tam' ? '' : renkler('zemin', 'Zemin rengi', D.zemin)}
-  ${surg('foto.z', 'Yakınlaştır', 1, 4, D.foto.z, .02)}<div class="hk-r"><span>Renk havası</span><div class="chips">${Object.entries(FILTRE).map(([v, [t]]) => cip('deg', v, t, D.foto.f === v, 'data-y="foto.f"')).join('')}</div></div>
-  ${surg('foto.isik', 'Parlaklık', -60, 80, D.foto.isik)}${surg('foto.k', 'Karartma', 0, 100, D.foto.k)}<div class="chips">${[['iki', 'Üst ve alt'], ['alt', 'Yalnızca alt'], ['hepsi', 'Her yer']].map(([v, t]) => cip('deg', v, t, D.foto.ky === v, 'data-y="foto.ky"')).join('')}</div>`,
+  ${satir('Fotoğrafın yeri', 'foto.duzen,foto.x,foto.y', Object.entries(DUZEN).map(([v, [t]]) => cip('deg', v, t, D.foto.duzen === v, 'data-y="foto.duzen"')).join(''))}${D.foto.duzen === 'tam' ? '' : renkler('zemin', 'Zemin rengi', D.zemin)}
+  ${surg('foto.z', 'Yakınlaştır', 1, 4, D.foto.z, .02)}${satir('Renk havası', 'foto.f', Object.entries(FILTRE).map(([v, [t]]) => cip('deg', v, t, D.foto.f === v, 'data-y="foto.f"')).join(''))}
+  ${surg('foto.isik', 'Parlaklık', -60, 80, D.foto.isik)}${surg('foto.k', 'Karartma', 0, 100, D.foto.k)}${satir('Karartma yeri', 'foto.ky', [['iki', 'Üst ve alt'], ['alt', 'Yalnızca alt'], ['hepsi', 'Her yer']].map(([v, t]) => cip('deg', v, t, D.foto.ky === v, 'data-y="foto.ky"')).join(''))}`,
   yazi: () => `<div class="hk-m">${METIN.map(([b, a], i) => `<button data-act="hk" data-a="metin" data-v="${i}" aria-pressed="${D.baslik.m === b}"><b>${esc(b)}</b>${esc(a)}</button>`).join('')}</div>
-  <div class="chips">${cip('hedef', 'baslik', 'Başlık', hedef !== 'alt')}${cip('hedef', 'alt', 'Alt yazı', hedef === 'alt')}</div>${(k => `${ac(k, 'Göster')}<textarea data-hk="${k}.m" rows="2" maxlength="140" aria-label="${k === 'alt' ? 'Alt yazı' : 'Başlık'}">${esc(D[k].m)}</textarea>${stil(k)}`)(hedef === 'alt' ? 'alt' : 'baslik')}`,
-  saha: () => `${ac('saha', 'Saha adını göster')}<select data-hk="saha.id" aria-label="Saha"><option value="">Saha seç</option>${C.sahalar().map(s => `<option value="${esc(s.id)}" ${s.id === D.saha.id ? 'selected' : ''}>${esc(s.ad)}</option>`).join('')}</select>${stil('saha')}<div class="chips">${cip('ters', 'saha.ikon', 'Konum işareti', D.saha.ikon)}</div>`,
-  logo: () => `${ac('logo', 'Logoyu göster')}${surg('logo.b', 'Boyut', 100, 620, D.logo.b)}<div class="hk-r"><span>Yeri</span><div class="chips">${[['190,370', 'Sol üst'], ['540,370', 'Üst orta'], ['890,370', 'Sağ üst'], ['190,1560', 'Sol alt'], ['540,1560', 'Alt orta'], ['890,1560', 'Sağ alt']].map(([v, t]) => cip('lyer', v, t, D.logo.x + ',' + D.logo.y === v)).join('')}</div></div>
-  <hr>${ac('hesap', 'Hesap adını göster')}<input data-hk="hesap.m" value="${esc(D.hesap.m)}" maxlength="60" aria-label="Hesap adı" autocapitalize="off">${stil('hesap')}`
+  <div class="chips">${cip('hedef', 'baslik', 'Başlık', hedef !== 'alt')}${cip('hedef', 'alt', 'Alt yazı', hedef === 'alt')}</div>${(k => `${ac(k, 'Göster')}<div class="hk-y"><textarea data-hk="${k}.m" rows="2" maxlength="140" aria-label="${k === 'alt' ? 'Alt yazı' : 'Başlık'}">${esc(D[k].m)}</textarea>${sf(k + '.m', 'Yazı')}</div>${stil(k)}`)(hedef === 'alt' ? 'alt' : 'baslik')}`,
+  saha: () => `${ac('saha', 'Saha adını göster')}<div class="hk-y"><select data-hk="saha.id" aria-label="Saha"><option value="">Saha seç</option>${C.sahalar().map(s => `<option value="${esc(s.id)}" ${s.id === D.saha.id ? 'selected' : ''}>${esc(s.ad)}</option>`).join('')}</select>${sf('saha.id,saha.m', 'Saha')}</div>${stil('saha')}`,
+  logo: () => `${ac('logo', 'Logoyu göster')}${surg('logo.b', 'Boyut', 100, 620, D.logo.b)}${satir('Yeri', 'logo.x,logo.y', [['190,370', 'Sol üst'], ['540,370', 'Üst orta'], ['890,370', 'Sağ üst'], ['190,1560', 'Sol alt'], ['540,1560', 'Alt orta'], ['890,1560', 'Sağ alt']].map(([v, t]) => cip('lyer', v, t, D.logo.x + ',' + D.logo.y === v)).join(''))}
+  <hr>${ac('hesap', 'Hesap adını göster')}<div class="hk-y"><input data-hk="hesap.m" value="${esc(D.hesap.m)}" maxlength="60" aria-label="Hesap adı" autocapitalize="off">${sf('hesap.m', 'Hesap adı')}</div>${stil('hesap')}`
 };
 const SEK = { duzen: 'Düzen', foto: 'Fotoğraf', yazi: 'Yazılar', saha: 'Saha', logo: 'Logo' };
 function panel() {
@@ -152,13 +162,13 @@ function panel() {
   p.innerHTML = PANEL[sek](); kay.forEach(([k, l]) => { const x = p.querySelector('.' + k); if (x) x.scrollLeft = l; }); document.querySelectorAll('.hk-t button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === sek)); if (sek === 'duzen') kucukler();
 }
 const ekran = () => { if (!D) D = kalipKur(kalip); return `<a class="geri" href="#bugun"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Bugün</a><div class="hk"><div class="hk-on"><div class="hk-c"><canvas id="hkT" width="${W}" height="${H}" role="img" aria-label="Hikâye önizlemesi. Yazı, logo ve fotoğraf parmakla taşınır."></canvas><button id="hkFoto" class="btn ana" data-act="hk" data-a="foto">Fotoğraf seç</button></div>
-  <div class="hk-b"><h1>Hikâye hazırla</h1><p class="mute kucuk">Parmağınla taşı, iki parmakla büyüt.</p><button class="btn" data-act="hk" data-a="foto">Fotoğraf</button><button class="btn" data-act="hk" data-a="geri" data-v="geri" ${gecmis.length ? '' : 'disabled'}>Geri al</button><button class="btn ana" data-act="hk" data-a="indir">Kaydet</button></div></div>
+  <div class="hk-b"><h1>Hikâye hazırla</h1><p class="mute kucuk">Parmağınla taşı, iki parmakla büyüt.</p><button class="btn" data-act="hk" data-a="foto">Fotoğraf</button><div class="hk-g"><button class="btn" data-act="hk" data-a="geri" aria-label="Geri al" title="Geri al" ${gecmis.length ? '' : 'disabled'}>${ikon('geri')}</button><button class="btn" data-act="hk" data-a="ileri" aria-label="İleri al" title="İleri al" ${ileri.length ? '' : 'disabled'}>${ikon('ileri')}</button></div><button class="btn ana" data-act="hk" data-a="indir">Kaydet</button></div></div>
   <div class="hk-a"><div class="hk-t" role="tablist">${Object.entries(SEK).map(([k, t]) => `<button role="tab" data-act="hk" data-a="sek" data-v="${k}" aria-selected="${sek === k}">${t}</button>`).join('')}</div><div id="hkP" class="hk-p"></div></div></div>`; };
 const koy = (y, v) => { const [a, b] = y.split('.'); if (b) D[a][b] = v; else D[a] = v; };
 /* ---------- fotoğraf ---------- */
 const girdi = document.createElement('input'); girdi.type = 'file'; girdi.accept = 'image/*'; girdi.id = 'hkDosya'; girdi.hidden = true; document.body.append(girdi);
 girdi.addEventListener('change', async () => { const f = girdi.files[0]; girdi.value = ''; if (!f) return; const u = URL.createObjectURL(f);
-  try { const i = new Image(); i.src = u; await i.decode(); const o = Math.min(1, 3200 / Math.max(i.naturalWidth, i.naturalHeight)), k = document.createElement('canvas'); k.width = Math.round(i.naturalWidth * o); k.height = Math.round(i.naturalHeight * o); const c = k.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(i, 0, 0, k.width, k.height); foto = k; islem = {}; LS(D.foto, { z: 1, x: 0, y: 0 }); ciz(); panel(); }
+  try { const i = new Image(); i.src = u; await i.decode(); const o = Math.min(1, 3200 / Math.max(i.naturalWidth, i.naturalHeight)), k = document.createElement('canvas'); k.width = Math.round(i.naturalWidth * o); k.height = Math.round(i.naturalHeight * o); const c = k.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(i, 0, 0, k.width, k.height); foto = k; islem = {}; vars = null; LS(D.foto, { z: 1, x: 0, y: 0 }); ciz(); panel(); }
   catch { C.bildir('Bu fotoğraf açılamadı. Başka bir fotoğraf seç.'); } finally { URL.revokeObjectURL(u); } });
 /* ---------- dokunma ---------- */
 function bagla() {
@@ -182,9 +192,9 @@ document.addEventListener('input', e => {
   const y = e.target.dataset?.hk; if (!y || !D) return; const t = e.target;
   if (surTut !== t) { sakla(); surTut = t; }
   if (y === 'saha.id') { const s = C.sahalar().find(x => x.id === t.value); D.saha.id = t.value; D.saha.m = s?.ad || ''; if (s) D.saha.ac = true; ciz(); panel(); return; }
-  koy(y, t.type === 'checkbox' ? t.checked : t.type === 'range' ? +t.value : t.value); surgu = t.type === 'range'; iste();
+  koy(y, t.type === 'checkbox' ? t.checked : t.type === 'range' ? +t.value : t.value); surgu = t.type === 'range'; iste(); sfTaze();
 });
-document.addEventListener('change', e => { if (!e.target.dataset?.hk || !D) return; surTut = null; surgu = false; ciz(); if (e.target.type === 'color') panel(); });
+document.addEventListener('change', e => { if (!e.target.dataset?.hk || !D) return; surTut = null; surgu = false; ciz(); if (e.target.type === 'color') panel(); else sfTaze(); });
 const IS = {
   sek: v => { sek = v; panel(); const a = $('.hk-a'), y = a.getBoundingClientRect().top - ($('.hk-on').getBoundingClientRect().bottom); if (y < 0) scrollBy(0, y); },
   hedef: v => { hedef = v; panel(); }, foto: () => girdi.click(), ortala: () => { sakla(); LS(D.foto, { z: 1, x: 0, y: 0 }); ciz(); panel(); },
@@ -194,9 +204,11 @@ const IS = {
   hiza: (v, b) => { sakla(); const h = [b.dataset.y]; if (h[0] === 'baslik' && D.alt.bagli) h.push('alt'); if (h[0] === 'alt' && D.alt.bagli) h.push('baslik'); for (const k of h) { D[k].hiza = v; D[k].x = v === 'sol' ? 84 : v === 'sag' ? W - 84 : 540; } ciz(); panel(); },
   yer: (v, b) => { sakla(); let k = b.dataset.y; if (k === 'alt' && D.alt.bagli) k = 'baslik'; D[k].y = +v; D[k].dy = v === '330' ? 0 : v === '960' ? .5 : 1; ciz(); },
   lyer: v => { sakla(); [D.logo.x, D.logo.y] = v.split(',').map(Number); ciz(); panel(); },
-  geri: () => { const g = gecmis.pop(); if (g) D = JSON.parse(g); ciz(); panel(); $('[data-v=geri]').disabled = !gecmis.length; },
-  dkaydet: () => { const l = C.duzenler(); if (l.length >= 8) return C.bildir('En çok 8 düzen saklanır. Önce birini sil.'); const d = kopya(D); let n = l.length + 1; while (l.some(x => x.ad === 'Benim ' + n)) n++; C.duzenYaz([...l, { ad: 'Benim ' + n, d }]); kalip = 'b:' + l.length; panel(); C.bildir('Düzen kaydedildi.'); },
-  dsil: v => { const l = C.duzenler(); C.duzenYaz(l.filter((_, i) => i !== +v)); kalip = ''; panel(); C.bildir('Düzen silindi.', () => { C.duzenYaz(l); panel(); }); },
+  geri: () => { const g = gecmis.pop(); if (g) { ileri.push(JSON.stringify(D)); D = JSON.parse(g); } ciz(); panel(); tuslar(); },
+  ileri: () => { const g = ileri.pop(); if (g) { gecmis.push(JSON.stringify(D)); D = JSON.parse(g); } ciz(); panel(); tuslar(); },
+  sifir: v => { sakla(); for (const y of v.split(',')) koy(y, al(VAR(), y)); ciz(); panel(); },
+  dkaydet: () => { const l = C.duzenler(); if (l.length >= 8) return C.bildir('En çok 8 düzen saklanır. Önce birini sil.'); const d = kopya(D); let n = l.length + 1; while (l.some(x => x.ad === 'Benim ' + n)) n++; C.duzenYaz([...l, { ad: 'Benim ' + n, d }]); kalip = 'b:' + l.length; vars = null; panel(); C.bildir('Düzen kaydedildi.'); },
+  dsil: v => { const l = C.duzenler(); C.duzenYaz(l.filter((_, i) => i !== +v)); kalip = 'afis'; vars = null; panel(); C.bildir('Düzen silindi.', () => { C.duzenYaz(l); panel(); }); },
   indir: async (v, b) => {
     if (!foto) { C.bildir('Önce sahanın fotoğrafını seç.'); return girdi.click(); }
     b.disabled = true; try { await fontlar(); const k = document.createElement('canvas'); k.width = W; k.height = H; boya(k.getContext('2d'), D, false); const p = await new Promise(r => k.toBlob(r, 'image/png')); const s = C.sade(D.saha.m || '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); if (p && await C.indir(`hikaye-${s ? s + '-' : ''}${C.bugun()}.png`, p)) C.bildir('Hikâyen hazır.'); } finally { b.disabled = false; }
